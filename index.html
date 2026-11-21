@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORCA — Agentic AI Marine Decision Platform</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="app-header">
+        <div class="brand">
+            <span class="logo-orb"></span>
+            <h1>ORCA <span class="tag">ISRO & INCOIS MARINE DECISION SUPPORT</span></h1>
+        </div>
+        <div class="header-controls">
+            <span class="coord-badge" id="coordDisplay">LAT: -- | LON: --</span>
+            <select id="languageSelect" class="lang-dropdown">
+                <option value="auto">Auto Detect Language</option>
+                <option value="en" selected>English</option>
+                <option value="hi">हिंदी (Hindi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <!-- Left Panel: Input & Specialized Agents -->
+        <section class="left-panel">
+            <div class="query-box">
+                <label for="queryInput">Conversational Marine Query & Location Search</label>
+                <div class="input-wrapper">
+                    <textarea id="queryInput" placeholder="Type ANY location (e.g. Indian Ocean, Kerala, Gujarat, Antarctica, Japan) or ask: 'Where is the nearest PFZ today?'"></textarea>
+                    <button id="sendBtn" class="primary-btn">Run Marine Analysis</button>
+                </div>
+            </div>
+
+            <!-- ISRO Scenario Chips -->
+            <div class="preset-queries">
+                <span class="preset-label">ISRO Marine Scenarios:</span>
+                <div class="chips-container">
+                    <button class="chip-btn" data-query="Where is the nearest Potential Fishing Zone (PFZ) in Indian Ocean today?">🌊 Indian Ocean PFZ</button>
+                    <button class="chip-btn" data-query="Is it safe to venture into the sea in Kerala tomorrow?">🐟 Kerala Sea Venture</button>
+                    <button class="chip-btn" data-query="Are there any cyclone or high wave alerts in Gujarat coast?">🌪️ Gujarat Cyclone Alert</button>
+                    <button class="chip-btn" data-query="Check geofencing boundaries near Palk Bay">🛑 Palk Bay Geofence</button>
+                    <button class="chip-btn" data-query="Analyze ice melting and hazard risk in Antarctica">❄️ Antarctica Ice Hazard</button>
+                </div>
+            </div>
+
+            <div class="section-title">Specialized Marine AI Agents</div>
+            <div class="agent-rail" id="agentRail">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Right Panel: Full Interactive Map, Advisories, Hazards & Recommendations -->
+        <section class="right-panel">
+            <!-- Ocean Venture Advisory Banner -->
+            <div class="venture-banner" id="ventureBanner">
+                <div class="verdict-col">
+                    <span class="verdict-label">OCEAN VENTURE ADVISORY</span>
+                    <span class="verdict-text safe" id="ventureVerdict">GO</span>
+                    <span class="verdict-badge safe" id="ventureBadge">CALM SWELL</span>
+                </div>
+                <div class="verdict-desc" id="ventureDesc">
+                    Safe conditions for sea venture. Swell under 1.4m.
+                </div>
+            </div>
+
+            <!-- Primary Marine Telemetry Strip -->
+            <div class="telemetry-bar">
+                <div class="telemetry-item">
+                    <span class="tele-label">SST (Oceansat-3)</span>
+                    <span class="tele-val" id="telemetrySST">28.2 °C</span>
+                </div>
+                <div class="telemetry-item">
+                    <span class="tele-label">Chlorophyll-a</span>
+                    <span class="tele-val" id="telemetryChl">2.40 mg/m³</span>
+                </div>
+                <div class="telemetry-item">
+                    <span class="tele-label">Significant Wave</span>
+                    <span class="tele-val" id="telemetryWave">1.2 m</span>
+                </div>
+                <div class="telemetry-item">
+                    <span class="tele-label">Surface Wind</span>
+                    <span class="tele-val" id="telemetryWind">12 kts</span>
+                </div>
+            </div>
+
+            <!-- Leaflet Interactive Geospatial Map (Locked size, fully visible) -->
+            <div class="map-card">
+                <div class="map-header">
+                    <span class="map-title">🛰️ Geospatial Marine & Earth Observation Layer</span>
+                    <span class="map-hint">Click anywhere on the map to inspect hazards & fishing zones</span>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <!-- Location Hazard & Natural Disaster Risk Panel -->
+            <div class="hazard-inspection-panel" id="hazardPanel">
+                <div class="hazard-header">
+                    <span class="hazard-title">📍 Selected Sector Hazard & Natural Disaster Risk</span>
+                    <span class="selected-place-name" id="selectedPlaceName">Loading...</span>
+                </div>
+                <div class="hazard-grid">
+                    <div class="hazard-card">
+                        <span class="hazard-icon">❄️</span>
+                        <div class="hazard-info">
+                            <span class="hazard-type">Cryosphere / Ice Status</span>
+                            <span class="hazard-val" id="hazardIce">Normal (None)</span>
+                        </div>
+                    </div>
+                    <div class="hazard-card">
+                        <span class="hazard-icon">🌊</span>
+                        <div class="hazard-info">
+                            <span class="hazard-type">Flood & Surge Level</span>
+                            <span class="hazard-val" id="hazardFlood">Low</span>
+                        </div>
+                    </div>
+                    <div class="hazard-card">
+                        <span class="hazard-icon">🌋</span>
+                        <div class="hazard-info">
+                            <span class="hazard-type">Seismic / Tsunami Risk</span>
+                            <span class="hazard-val" id="hazardQuake">Low</span>
+                        </div>
+                    </div>
+                    <div class="hazard-card">
+                        <span class="hazard-icon">🏔️</span>
+                        <div class="hazard-info">
+                            <span class="hazard-type">Landslide / Runoff Risk</span>
+                            <span class="hazard-val" id="hazardSlide">Low</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explainable Evidence Feed -->
+            <div class="reasoning-feed" id="reasoningFeed">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
